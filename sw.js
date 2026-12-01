@@ -1,6 +1,6 @@
 // The landing site (mewzek-site) serves this same file at mewzek.com off home Wi-Fi.
 // deploy/sync_site_worker.sh pushes it there whenever it changes on Lancre.
-const SHELL_CACHE = "mewzek-shell-v106";
+const SHELL_CACHE = "mewzek-shell-v107";
 const DATA_CACHE = "mewzek-data-v2";
 const AUDIO_CACHE = "mewzek-audio-v2";
 const ARTWORK_CACHE_LIMIT = 80;
@@ -12,7 +12,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
     await Promise.allSettled([
-      "/", "/assets/style.css?v=43", "/assets/app.js?v=98",
+      "/", "/assets/style.css?v=44", "/assets/app.js?v=99",
       "/assets/game.css?v=18", "/assets/game.js?v=32",
       "/assets/mewzek-cat-earbuds.png", "/assets/profile-kittens.png", "/manifest.webmanifest",
     ].map((url) => cache.add(url)));
@@ -204,7 +204,7 @@ self.addEventListener("message", (event) => {
         audioGeneration++;
         result = { cleared: await caches.delete(AUDIO_CACHE) };
       } else if (type === "warm") {
-        const profile = ["Ryan", "Karryn", "Parker", "Wren"].includes(id?.profile) ? id.profile : "Ryan";
+        const profile = /^[A-Za-z0-9_-]{1,40}$/.test(id?.profile || "") ? id.profile : "Ryan";
         const cache = await caches.open(`${DATA_CACHE}-${profile}`);
         const extra = Array.isArray(id?.paths) ? id.paths.filter((path) =>
           typeof path === "string" && path.startsWith("/api/") && !path.startsWith("/api/device/")) : [];
